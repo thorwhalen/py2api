@@ -348,7 +348,7 @@ class InputTrans:
         attr = self._get_attr_from_request(request)
 
         # start with specific defaults for that attr, if it exist, or an empty dict if not
-        input_dict = self.dflt_spec.get(attr, {})
+        input_dict = dict(self.dflt_spec.get(attr, {}))
 
         for source in self.sources:  # loop through sources
             if source == _ROUTE:

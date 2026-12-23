@@ -31,6 +31,15 @@ def test_a_request_with_a_json_body():
     assert _call_args(method="POST", json={"n": 2, "user": "json"}) == expected
 
 
+def test_the_arguments_of_a_request_do_not_reach_the_next():
+    input_trans = InputTrans(dflt_spec={"greet": {"user": "default"}})
+    app = flask.Flask(__name__)
+    with app.test_request_context("/?attr=greet", method="POST", json={"n": 2}):
+        assert input_trans(flask.request) == ("greet", {"user": "default", "n": 2})
+    with app.test_request_context("/?attr=greet"):
+        assert input_trans(flask.request) == ("greet", {"user": "default"})
+
+
 def test_a_malformed_json_body_is_still_refused():
     from werkzeug.exceptions import BadRequest
 
