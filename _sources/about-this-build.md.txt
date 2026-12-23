@@ -5,19 +5,19 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-10-20 11:33 UTC** from commit <a href="https://github.com/thorwhalen/py2api/commit/52be06140e0a80b6f001aedb17c5a792257d0ede"><code>52be061</code></a> on branch <code>master</code>, for **py2api 0.0.5** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 21:08 UTC** from commit <a href="https://github.com/thorwhalen/py2api/commit/e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad"><code>e6530c8</code></a> on branch <code>master</code>, for **py2api 0.0.6** (from <code>pyproject.toml</code>).
 
 :::{warning}
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.5) is behind the latest release on PyPI (0.0.6): `pip install py2api` gives newer code than these docs describe.
+- The documented version (0.0.6) is behind the latest release on PyPI (0.0.7): `pip install py2api` gives newer code than these docs describe.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/py2api/commit/52be06140e0a80b6f001aedb17c5a792257d0ede"><code>52be06140e0a80b6f001aedb17c5a792257d0ede</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/py2api/commit/e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad"><code>e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad</code></a> |
 | Branch | <code>master</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -28,18 +28,18 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>thorwhalen/py2api</code> |
-| Run | <a href="https://github.com/thorwhalen/py2api/actions/runs/39415591720">39415591720</a> |
+| Run | <a href="https://github.com/thorwhalen/py2api/actions/runs/51438139454">51438139454</a> |
 | Ref | <code>refs/heads/master</code> |
-| Event commit | <code>52be06140e0a80b6f001aedb17c5a792257d0ede</code> (in the history of the built commit) |
+| Event commit | <code>e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.19 |
+| epythet | 0.2.32 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
-| Python | 3.12.15 |
+| Python | 3.12.16 |
 
 ## Configuration as resolved
 
@@ -55,14 +55,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/py2api/0.0.6/">0.0.6</a>, newer than the documented version (0.0.5).
+Latest release: <a href="https://pypi.org/project/py2api/0.0.7/">0.0.7</a>, newer than the documented version (0.0.6).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/py2api && cd py2api
-git checkout 52be06140e0a80b6f001aedb17c5a792257d0ede
-pip install "epythet==0.2.19"
+git checkout e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad
+pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

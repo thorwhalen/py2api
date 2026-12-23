@@ -1,39 +1,39 @@
 {
   "schema_version": 1,
-  "built_at": "2026-10-20T11:33:15Z",
+  "built_at": "2026-12-23T21:08:08Z",
   "package": {
     "name": "py2api",
-    "version": "0.0.5",
+    "version": "0.0.6",
     "display_name": "py2api",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "52be06140e0a80b6f001aedb17c5a792257d0ede",
-    "short_commit": "52be061",
+    "commit": "e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad",
+    "short_commit": "e6530c8",
     "branch": "master",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/py2api",
-    "commit_url": "https://github.com/thorwhalen/py2api/commit/52be06140e0a80b6f001aedb17c5a792257d0ede",
+    "commit_url": "https://github.com/thorwhalen/py2api/commit/e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/py2api",
-    "sha": "52be06140e0a80b6f001aedb17c5a792257d0ede",
+    "sha": "e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad",
     "sha_in_history": true,
     "ref": "refs/heads/master",
     "ref_name": "master",
-    "run_id": "39415591720",
-    "run_url": "https://github.com/thorwhalen/py2api/actions/runs/39415591720",
+    "run_id": "51438139454",
+    "run_url": "https://github.com/thorwhalen/py2api/actions/runs/51438139454",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.19",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
-    "python": "3.12.15"
+    "python": "3.12.16"
   },
   "config": {
     "theme": "auto",
@@ -55,21 +55,21 @@
     "docs_dir": "docsrc"
   },
   "site": {
-    "modules_documented": 13,
+    "modules_documented": 14,
     "objects_documented": 12
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.6",
+    "latest": "0.0.7",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/py2api && cd py2api\ngit checkout 52be06140e0a80b6f001aedb17c5a792257d0ede\npip install \"epythet==0.2.19\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/py2api && cd py2api\ngit checkout e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.5) is behind the latest release on PyPI (0.0.6): `pip install py2api` gives newer code than these docs describe."
+      "The documented version (0.0.6) is behind the latest release on PyPI (0.0.7): `pip install py2api` gives newer code than these docs describe."
     ]
   }
 }

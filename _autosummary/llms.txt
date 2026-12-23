@@ -2,7 +2,6 @@
 
 > Declarative API entry point
 
-
 ## Pages in this subsection
 
 - [py2api](py2api.html.md): py2api: declarative construction of web-service APIs from Python objects.
@@ -17,6 +16,7 @@
 - [py2api.py2rest.input_trans](py2api.py2rest.input_trans.html.md): Input transformation for the REST layer: parse request arguments into the
 - [py2api.py2rest.obj_wrap](py2api.py2rest.obj_wrap.html.md): Web-facing object wrapper (adds LRU caching) for the REST layer.
 - [py2api.py2rest.rest2py](py2api.py2rest.rest2py.html.md): Client helpers to call a py2api REST service from Python.
+- [py2api.scrap_obj_wrap](py2api.scrap_obj_wrap.html.md): Base module to wrap a “controller” class for a web service REST API.
 - [py2api.util](py2api.util.html.md): Utilities for py2api: attribute-permission filters, docstring enhancement,
 
 ## Optional

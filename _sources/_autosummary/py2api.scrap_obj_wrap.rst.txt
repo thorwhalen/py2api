@@ -1,0 +1,12 @@
+py2api.scrap\_obj\_wrap
+=======================
+
+.. automodule:: py2api.scrap_obj_wrap
+
+   
+   .. rubric:: Classes
+
+   .. autosummary::
+   
+      ObjWrap
+   

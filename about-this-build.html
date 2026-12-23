@@ -29,7 +29,7 @@
 <meta content="About this build | py2api" property="og:title"/>
 <meta content="About this build | py2api" name="twitter:title"/>
 <link href="_static/pygments.css?v=d75fae25" rel="stylesheet" type="text/css"/>
-<link href="_static/theme.css?v=d6d7c91b" rel="stylesheet" type="text/css"/>
+<link href="_static/theme.css?v=009055c6" rel="stylesheet" type="text/css"/>
 <link href="_static/sphinx_autodoc_typehints.css?v=057ac668" rel="stylesheet" type="text/css"/>
 <link href="_static/copybutton.css?v=76b2166b" rel="stylesheet" type="text/css"/>
 <link href="_static/epythet.css?v=3c662399" rel="stylesheet" type="text/css"/>
@@ -88,6 +88,7 @@
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/py2api.obj_wrap.html">py2api.obj_wrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/py2api.output_trans.html">py2api.output_trans</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/py2api.py2rest.html">py2api.py2rest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="_autosummary/py2api.scrap_obj_wrap.html">py2api.scrap_obj_wrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="_autosummary/py2api.util.html">py2api.util</a></li>
 </ul>
 </li>
@@ -118,12 +119,12 @@
 
 <section id="about-this-build">
 <h1>About this build<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#about-this-build">¶</a></h1>
-<p>This documentation was built on <strong>2026-10-20 11:33 UTC</strong> from commit <a href="https://github.com/thorwhalen/py2api/commit/52be06140e0a80b6f001aedb17c5a792257d0ede"><code>52be061</code></a> on branch <code>master</code>, for <strong>py2api 0.0.5</strong> (from <code>pyproject.toml</code>).</p>
+<p>This documentation was built on <strong>2026-12-23 21:08 UTC</strong> from commit <a href="https://github.com/thorwhalen/py2api/commit/e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad"><code>e6530c8</code></a> on branch <code>master</code>, for <strong>py2api 0.0.6</strong> (from <code>pyproject.toml</code>).</p>
 <div class="admonition warning">
 <p class="admonition-title">Warning</p>
 <p>The documentation and the package may be misaligned:</p>
 <ul class="simple">
-<li><p>The documented version (0.0.5) is behind the latest release on PyPI (0.0.6): <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">py2api</span></code> gives newer code than these docs describe.</p></li>
+<li><p>The documented version (0.0.6) is behind the latest release on PyPI (0.0.7): <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">py2api</span></code> gives newer code than these docs describe.</p></li>
 </ul>
 </div>
 <section id="source">
@@ -136,7 +137,7 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p>Commit</p></td>
-<td><p><a href="https://github.com/thorwhalen/py2api/commit/52be06140e0a80b6f001aedb17c5a792257d0ede"><code>52be06140e0a80b6f001aedb17c5a792257d0ede</code></a></p></td>
+<td><p><a href="https://github.com/thorwhalen/py2api/commit/e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad"><code>e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad</code></a></p></td>
 </tr>
 <tr class="row-odd"><td><p>Branch</p></td>
 <td><p><code>master</code></p></td>
@@ -166,13 +167,13 @@
 <td><p><code>thorwhalen/py2api</code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Run</p></td>
-<td><p><a href="https://github.com/thorwhalen/py2api/actions/runs/39415591720">39415591720</a></p></td>
+<td><p><a href="https://github.com/thorwhalen/py2api/actions/runs/51438139454">51438139454</a></p></td>
 </tr>
 <tr class="row-even"><td><p>Ref</p></td>
 <td><p><code>refs/heads/master</code></p></td>
 </tr>
 <tr class="row-odd"><td><p>Event commit</p></td>
-<td><p><code>52be06140e0a80b6f001aedb17c5a792257d0ede</code> (in the history of the built commit)</p></td>
+<td><p><code>e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad</code> (in the history of the built commit)</p></td>
 </tr>
 </tbody>
 </table>
@@ -187,7 +188,7 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p>epythet</p></td>
-<td><p>0.2.19</p></td>
+<td><p>0.2.32</p></td>
 </tr>
 <tr class="row-odd"><td><p>Sphinx</p></td>
 <td><p>9.1.1</p></td>
@@ -196,7 +197,7 @@
 <td><p>0.22.4</p></td>
 </tr>
 <tr class="row-odd"><td><p>Python</p></td>
-<td><p>3.12.15</p></td>
+<td><p>3.12.16</p></td>
 </tr>
 </tbody>
 </table>
@@ -236,14 +237,14 @@
 </section>
 <section id="package-on-pypi">
 <h2>Package on PyPI<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#package-on-pypi" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#package-on-pypi'">¶</a></h2>
-<p>Latest release: <a href="https://pypi.org/project/py2api/0.0.6/">0.0.6</a>, newer than the documented version (0.0.5).</p>
+<p>Latest release: <a href="https://pypi.org/project/py2api/0.0.7/">0.0.7</a>, newer than the documented version (0.0.6).</p>
 </section>
-<section id="site"><h2>Site</h2><table class="docutils align-default"><tbody><tr><td><p>Modules documented</p></td><td><p>13</p></td></tr><tr><td><p>Objects documented</p></td><td><p>12</p></td></tr></tbody></table></section>
+<section id="site"><h2>Site</h2><table class="docutils align-default"><tbody><tr><td><p>Modules documented</p></td><td><p>14</p></td></tr><tr><td><p>Objects documented</p></td><td><p>12</p></td></tr></tbody></table></section>
 <section id="reproduce">
 <h2>Reproduce<a @click.prevent="window.navigator.clipboard.writeText($el.href); $el.setAttribute('data-tooltip', 'Copied!'); setTimeout(() =&gt; $el.setAttribute('data-tooltip', 'Copy link to this element'), 2000)" aria-label="Copy link to this element" class="headerlink" data-tooltip="Copy link to this element" href="#reproduce" x-intersect.margin.0%.0%.-70%.0%="activeSection = '#reproduce'">¶</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code><span id="line-1">git<span class="w"> </span>clone<span class="w"> </span>https://github.com/thorwhalen/py2api<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span><span class="nb">cd</span><span class="w"> </span>py2api
-</span><span id="line-2">git<span class="w"> </span>checkout<span class="w"> </span>52be06140e0a80b6f001aedb17c5a792257d0ede
-</span><span id="line-3">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"epythet==0.2.19"</span>
+</span><span id="line-2">git<span class="w"> </span>checkout<span class="w"> </span>e6530c8305f8a6cabd3678ae8ba7ac9bcf9574ad
+</span><span id="line-3">pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"epythet==0.2.32"</span>
 </span><span id="line-4">epythet<span class="w"> </span>quickstart<span class="w"> </span>.<span class="w"> </span>--ignore<span class="w"> </span>tests/<span class="w"> </span>scrap/<span class="w"> </span>examples/
 </span></code></pre></div>
 </div>
@@ -272,11 +273,11 @@
 </div>
 </footer>
 </div>
-<script src="_static/documentation_options.js?v=282f96c0"></script>
+<script src="_static/documentation_options.js?v=1fd71caa"></script>
 <script src="_static/doctools.js?v=fd6eb6e6"></script>
 <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
 <script src="_static/clipboard.min.js?v=a7894cd8"></script>
 <script src="_static/copybutton.js?v=fd10adb8"></script>
-<script defer="defer" src="_static/theme.js?v=5db23cf8"></script>
+<script defer="defer" src="_static/theme.js?v=49cc6205"></script>
 </body>
 </html>

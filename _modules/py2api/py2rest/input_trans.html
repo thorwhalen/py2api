@@ -29,7 +29,7 @@
   <meta property="og:title" content="py2api.py2rest.input_trans | py2api" />
   <meta name="twitter:title" content="py2api.py2rest.input_trans | py2api" />
   <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d75fae25" />
-  <link rel="stylesheet" type="text/css" href="../../../_static/theme.css?v=d6d7c91b" />
+  <link rel="stylesheet" type="text/css" href="../../../_static/theme.css?v=009055c6" />
   <link rel="stylesheet" type="text/css" href="../../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
   <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
   <link rel="stylesheet" type="text/css" href="../../../_static/epythet.css?v=3c662399" />
@@ -120,6 +120,7 @@
 <li class="toctree-l3"><a class="reference internal" href="../../../_autosummary/py2api.obj_wrap.html">py2api.obj_wrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../_autosummary/py2api.output_trans.html">py2api.output_trans</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../_autosummary/py2api.py2rest.html">py2api.py2rest</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../../_autosummary/py2api.scrap_obj_wrap.html">py2api.scrap_obj_wrap</a></li>
 <li class="toctree-l3"><a class="reference internal" href="../../../_autosummary/py2api.util.html">py2api.util</a></li>
 </ul>
 </li>
@@ -191,395 +192,405 @@
 </span><span id="line-22">    <span class="k">return</span> <span class="n">trans_dict</span>
 </span><span id="line-23">
 </span><span id="line-24">
-</span><span id="line-25"><span class="k">def</span><span class="w"> </span><span class="nf">get_request_data_from_source</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
-</span><span id="line-26">    <span class="k">if</span> <span class="n">source</span> <span class="o">==</span> <span class="n">_JSON</span><span class="p">:</span>
-</span><span id="line-27">        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"json"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">request</span><span class="o">.</span><span class="n">json</span><span class="p">:</span>
-</span><span id="line-28">            <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
-</span><span id="line-29">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-30">            <span class="k">return</span> <span class="p">{}</span>
-</span><span id="line-31">    <span class="k">elif</span> <span class="n">source</span> <span class="o">==</span> <span class="n">_ARGS</span><span class="p">:</span>
-</span><span id="line-32">        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"args"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="p">:</span>
-</span><span id="line-33">            <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
-</span><span id="line-34">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-35">            <span class="k">return</span> <span class="p">{}</span>
-</span><span id="line-36">    <span class="k">else</span><span class="p">:</span>
-</span><span id="line-37">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"This source isn't recognized: </span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-38">
-</span><span id="line-39">
+</span><span id="line-25"><span class="k">def</span><span class="w"> </span><span class="nf">_has_json_body</span><span class="p">(</span><span class="n">request</span><span class="p">):</span>
+</span><span id="line-26"><span class="w">    </span><span class="sd">"""Whether to read ``request.json``, which Flask refuses (415) when there is none.</span>
+</span><span id="line-27">
+</span><span id="line-28"><span class="sd">    An object that does not say (it has no ``is_json``, no ``get_data``) is read.</span>
+</span><span id="line-29"><span class="sd">    """</span>
+</span><span id="line-30">    <span class="k">if</span> <span class="ow">not</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"is_json"</span><span class="p">,</span> <span class="kc">True</span><span class="p">):</span>
+</span><span id="line-31">        <span class="k">return</span> <span class="kc">False</span>
+</span><span id="line-32">    <span class="k">return</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"get_data"</span><span class="p">)</span> <span class="ow">or</span> <span class="nb">bool</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">get_data</span><span class="p">())</span>
+</span><span id="line-33">
+</span><span id="line-34">
+</span><span id="line-35"><span class="k">def</span><span class="w"> </span><span class="nf">get_request_data_from_source</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="n">source</span><span class="p">):</span>
+</span><span id="line-36">    <span class="k">if</span> <span class="n">source</span> <span class="o">==</span> <span class="n">_JSON</span><span class="p">:</span>
+</span><span id="line-37">        <span class="k">if</span> <span class="n">_has_json_body</span><span class="p">(</span><span class="n">request</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"json"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">request</span><span class="o">.</span><span class="n">json</span><span class="p">:</span>
+</span><span id="line-38">            <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">json</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+</span><span id="line-39">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-40">            <span class="k">return</span> <span class="p">{}</span>
+</span><span id="line-41">    <span class="k">elif</span> <span class="n">source</span> <span class="o">==</span> <span class="n">_ARGS</span><span class="p">:</span>
+</span><span id="line-42">        <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">request</span><span class="p">,</span> <span class="s2">"args"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="p">:</span>
+</span><span id="line-43">            <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">items</span><span class="p">())</span>
+</span><span id="line-44">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-45">            <span class="k">return</span> <span class="p">{}</span>
+</span><span id="line-46">    <span class="k">else</span><span class="p">:</span>
+</span><span id="line-47">        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"This source isn't recognized: </span><span class="si">{</span><span class="n">source</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-48">
+</span><span id="line-49">
 <div class="viewcode-block" id="InputTrans">
 <a class="viewcode-back" href="../../../_autosummary/py2api.py2rest.input_trans.html#py2api.py2rest.input_trans.InputTrans">[docs]</a>
-</span><span id="line-40"><span class="k">class</span><span class="w"> </span><span class="nc">InputTrans</span><span class="p">:</span>
-</span><span id="line-41"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-42"><span class="sd">    InputTrans allows to flexibly define a callable object to convert arguments into the types expected by the</span>
-</span><span id="line-43"><span class="sd">    attribute that will be called.</span>
-</span><span id="line-44">
-</span><span id="line-45"><span class="sd">    The objective is to transform a flask request into a dict that contains arguments that can be understood by the</span>
-</span><span id="line-46"><span class="sd">    function or method the attribute points to. Therefore it does two things:</span>
-</span><span id="line-47"><span class="sd">    (1) Collect argument names and values from the request object</span>
-</span><span id="line-48"><span class="sd">    (2) Transform/convert/cast the argument values to values the function or method expects</span>
-</span><span id="line-49"><span class="sd">    (3) Adding arguments that haven't been specified, along with default values</span>
-</span><span id="line-50">
-</span><span id="line-51"><span class="sd">    Everything is defined by a trans_spec parameter, which is either</span>
-</span><span id="line-52"><span class="sd">        * a callable (converter function that will be applied to an argument value), or</span>
-</span><span id="line-53"><span class="sd">        * a dict with one or more of the following fields:</span>
-</span><span id="line-54"><span class="sd">            '_source': {source: trans_spec, ...} dict,</span>
-</span><span id="line-55"><span class="sd">            '_attr': {attr: trans_spec} dict</span>
-</span><span id="line-56"><span class="sd">            '_argname': {argname: trans_spec, ...} dict,</span>
-</span><span id="line-57"><span class="sd">            '_else': trans_spec</span>
-</span><span id="line-58"><span class="sd">    See that this specification language is defined recursively since every trans_spec mentioned above could be itself</span>
-</span><span id="line-59"><span class="sd">    a callable or a trans_spec dict.</span>
+</span><span id="line-50"><span class="k">class</span><span class="w"> </span><span class="nc">InputTrans</span><span class="p">:</span>
+</span><span id="line-51"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-52"><span class="sd">    InputTrans allows to flexibly define a callable object to convert arguments into the types expected by the</span>
+</span><span id="line-53"><span class="sd">    attribute that will be called.</span>
+</span><span id="line-54">
+</span><span id="line-55"><span class="sd">    The objective is to transform a flask request into a dict that contains arguments that can be understood by the</span>
+</span><span id="line-56"><span class="sd">    function or method the attribute points to. Therefore it does two things:</span>
+</span><span id="line-57"><span class="sd">    (1) Collect argument names and values from the request object</span>
+</span><span id="line-58"><span class="sd">    (2) Transform/convert/cast the argument values to values the function or method expects</span>
+</span><span id="line-59"><span class="sd">    (3) Adding arguments that haven't been specified, along with default values</span>
 </span><span id="line-60">
-</span><span id="line-61"><span class="sd">    The way it works is that when we ask for the {arg: val, ...} data for a given (attr, request) pair, for each</span>
-</span><span id="line-62"><span class="sd">    (source, attr, argname, val) tuple extracted from request (where source denotes where the data was extracted (e.g.</span>
-</span><span id="line-63"><span class="sd">    from request.args or request.json)), we look for a match in a depth-first search in the trans_spec, in the order</span>
-</span><span id="line-64"><span class="sd">    specified above. That is:</span>
-</span><span id="line-65"><span class="sd">        * We first look to see if there's any particular instructions for the source in question, if we find nothing...</span>
-</span><span id="line-66"><span class="sd">        * we see if the attr is mentioned in the _attr keys, and if we find nothing...</span>
-</span><span id="line-67"><span class="sd">        * we see if the argument name is mentioned in the _argname keys, and if we find nothing...</span>
-</span><span id="line-68"><span class="sd">        * we see if the type of val is mentioned in the _valtype keys (using isinstance(val, valtype), and if not...</span>
-</span><span id="line-69"><span class="sd">        * if there's an else, we look in there, and if there was no else, or still didn't find anything</span>
-</span><span id="line-70"><span class="sd">        * we don't convert the argument's value at all.</span>
-</span><span id="line-71"><span class="sd">    By "find nothing", we mean "find a callable".</span>
-</span><span id="line-72">
-</span><span id="line-73"><span class="sd">    Note that you only need to specify those cases that need special treatment. For example, if your attr (function)</span>
-</span><span id="line-74"><span class="sd">    expects a string argument, and your request represents this argument as a string (which is always the case if</span>
-</span><span id="line-75"><span class="sd">    it's in the url), then there is no need to mention that argument at all.</span>
-</span><span id="line-76">
-</span><span id="line-77"><span class="sd">    Further, if you use the same argument name and type to represent the same "thing", no matter what the attribute</span>
-</span><span id="line-78"><span class="sd">    (which, by the way, is good practice), then you only need to specify an _argname: trans_func once (unless the</span>
-</span><span id="line-79"><span class="sd">    type of the argument will be different according to the source (e.g. url query (args) or json payload).</span>
-</span><span id="line-80">
-</span><span id="line-81"><span class="sd">    Other important note: The top level _valtype and _else were included for consistency and completeness,</span>
-</span><span id="line-82"><span class="sd">    but rare are the cases that they'd actually be included in the specification, and if used, should be used with care.</span>
-</span><span id="line-83"><span class="sd">    An _else at the top level will result in all arguments that were not resolved by _attr, _argname, or _valtype, to be</span>
-</span><span id="line-84"><span class="sd">    cast to the same single type.</span>
-</span><span id="line-85"><span class="sd">    Similarly, a _valtype at the top level will result in all arguments that were not resolved by _attr or _argname to</span>
-</span><span id="line-86"><span class="sd">    be cast a type that is only conditioned by the VALTYPE of the argument.</span>
-</span><span id="line-87">
-</span><span id="line-88"><span class="sd">    Additionally, the class provides two other parameters:</span>
-</span><span id="line-89"><span class="sd">        * dflt_spec: A {attr: {argname: val, ...}, ...} dict that allows us to overwrite the functions defaults, or</span>
-</span><span id="line-90"><span class="sd">            include defaults that are not even in the function.</span>
-</span><span id="line-91"><span class="sd">        * sources: A tuple of sources that InputTrans should extract from the request, and in which order. This is</span>
-</span><span id="line-92"><span class="sd">            might be used to force only specific sources to be used, or which sources should have the priority.</span>
-</span><span id="line-93"><span class="sd">             For priority, the last source mentioned has priority. That is, if sources=('_json', '_args'), which is the</span>
-</span><span id="line-94"><span class="sd">             default, this means that if an argument is mentioned both in request.json and request.args, it is the</span>
-</span><span id="line-95"><span class="sd">             one in request.args that will be taken.</span>
-</span><span id="line-96">
-</span><span id="line-97"><span class="sd">    &gt;&gt;&gt; from urllib.parse import parse_qsl, urlsplit</span>
-</span><span id="line-98"><span class="sd">    &gt;&gt;&gt; class MockRequest(object):  # a class to mockup a web service request</span>
-</span><span id="line-99"><span class="sd">    ...     def __init__(self, url=None, json=None):</span>
-</span><span id="line-100"><span class="sd">    ...         self.url = url</span>
-</span><span id="line-101"><span class="sd">    ...         self.json = json or {}</span>
-</span><span id="line-102"><span class="sd">    ...     @property</span>
-</span><span id="line-103"><span class="sd">    ...     def args(self):</span>
-</span><span id="line-104"><span class="sd">    ...         if self.url is not None:</span>
-</span><span id="line-105"><span class="sd">    ...             return dict(parse_qsl(urlsplit(self.url).query))</span>
-</span><span id="line-106"><span class="sd">    ...         else:</span>
-</span><span id="line-107"><span class="sd">    ...             return dict()</span>
-</span><span id="line-108"><span class="sd">    &gt;&gt;&gt; # Most of the time, all you'll need is to specify the argnames that need to be converted, plus what ever</span>
-</span><span id="line-109"><span class="sd">    &gt;&gt;&gt; # exceptions to this you might have (usually, if the conversion depends on the attribute name).</span>
-</span><span id="line-110"><span class="sd">    &gt;&gt;&gt; trans_spec = {</span>
-</span><span id="line-111"><span class="sd">    ...     _ARGNAME: {</span>
-</span><span id="line-112"><span class="sd">    ...         'g': float,  # all g should be converted to float (unless... see _ATTR specification)</span>
-</span><span id="line-113"><span class="sd">    ...         'pi': lambda x: int(float(x)),  # all pi arguments should be converted to int</span>
-</span><span id="line-114"><span class="sd">    ...     },</span>
-</span><span id="line-115"><span class="sd">    ...     _ATTR: {</span>
-</span><span id="line-116"><span class="sd">    ...         'special_attr': {</span>
-</span><span id="line-117"><span class="sd">    ...             _ARGNAME: {</span>
-</span><span id="line-118"><span class="sd">    ...                 'g': list,  # if g is an argument of the special_attr function, it should be converted to list</span>
-</span><span id="line-119"><span class="sd">    ...                 'e': set,  # e argument of special_attr function should be converted to a set</span>
-</span><span id="line-120"><span class="sd">    ...             }</span>
-</span><span id="line-121"><span class="sd">    ...         }</span>
-</span><span id="line-122"><span class="sd">    ...     },  # And that's all. All other arguments should be left alone.</span>
-</span><span id="line-123"><span class="sd">    ... }</span>
-</span><span id="line-124"><span class="sd">    &gt;&gt;&gt; input_trans = InputTrans(trans_spec)</span>
-</span><span id="line-125"><span class="sd">    &gt;&gt;&gt; url = '?attr=any_attr&amp;g=1.61&amp;e=2.17&amp;pi=3.14&amp;x=something_else'</span>
-</span><span id="line-126"><span class="sd">    &gt;&gt;&gt;</span>
-</span><span id="line-127"><span class="sd">    &gt;&gt;&gt; expected = ('any_attr', {'g': 1.61, 'e': '2.17', 'pi': 3, 'x': 'something_else'})</span>
-</span><span id="line-128"><span class="sd">    &gt;&gt;&gt; assert input_trans(request=MockRequest(url)) == expected</span>
-</span><span id="line-129"><span class="sd">    &gt;&gt;&gt; # ('any_attr', {'g': 1.61, 'e': '2.17', 'pi': 3, 'x': 'something_else'})</span>
-</span><span id="line-130"><span class="sd">    &gt;&gt;&gt;</span>
-</span><span id="line-131"><span class="sd">    &gt;&gt;&gt; request = MockRequest(url='?attr=special_attr&amp;g=1.61&amp;e=2.17&amp;pi=3.14')</span>
-</span><span id="line-132"><span class="sd">    &gt;&gt;&gt; expected = ('special_attr', {'g': ['1', '.', '6', '1'], 'e': {'1', '7', '.', '2'}, 'pi': 3})</span>
-</span><span id="line-133"><span class="sd">    &gt;&gt;&gt; assert input_trans(request) == expected</span>
-</span><span id="line-134"><span class="sd">    &gt;&gt;&gt; #('special_attr', {'g': ['1', '.', '6', '1'], 'e': {'7', '2', '1', '.'}, 'pi': 3})</span>
-</span><span id="line-135"><span class="sd">    &gt;&gt;&gt;</span>
-</span><span id="line-136"><span class="sd">    &gt;&gt;&gt; ####### And now, a more complicated example #############</span>
-</span><span id="line-137"><span class="sd">    &gt;&gt;&gt; # The following more complicated example demonstrates how one can</span>
-</span><span id="line-138"><span class="sd">    &gt;&gt;&gt; #   * condition the conversion on the source (whether it's from request.args (url query) or request.json)</span>
-</span><span id="line-139"><span class="sd">    &gt;&gt;&gt; #   * condition the conversion on the val type, nested within another condition, or not</span>
-</span><span id="line-140"><span class="sd">    &gt;&gt;&gt; from pprint import pprint</span>
-</span><span id="line-141"><span class="sd">    &gt;&gt;&gt;</span>
-</span><span id="line-142"><span class="sd">    &gt;&gt;&gt; def test_item(input_trans, request):</span>
-</span><span id="line-143"><span class="sd">    ...     attr, kwargs = input_trans(request)</span>
-</span><span id="line-144"><span class="sd">    ...     print("Testing with {}".format(attr))</span>
-</span><span id="line-145"><span class="sd">    ...     return kwargs</span>
-</span><span id="line-146"><span class="sd">    ...</span>
-</span><span id="line-147"><span class="sd">    &gt;&gt;&gt; trans_spec = {</span>
-</span><span id="line-148"><span class="sd">    ...     _ATTR: {</span>
-</span><span id="line-149"><span class="sd">    ...         'special_attr': {</span>
-</span><span id="line-150"><span class="sd">    ...             _ARGNAME: {</span>
-</span><span id="line-151"><span class="sd">    ...                 'list_1': str,</span>
-</span><span id="line-152"><span class="sd">    ...                 'list_2': lambda x: '|'.join(x),</span>
-</span><span id="line-153"><span class="sd">    ...                 'float_1': lambda x: int(float(x))</span>
-</span><span id="line-154"><span class="sd">    ...             }</span>
-</span><span id="line-155"><span class="sd">    ...         }</span>
-</span><span id="line-156"><span class="sd">    ...     },</span>
-</span><span id="line-157"><span class="sd">    ...     _ARGNAME: {</span>
-</span><span id="line-158"><span class="sd">    ...         'list_1': set,</span>
-</span><span id="line-159"><span class="sd">    ...         'list_2': {</span>
-</span><span id="line-160"><span class="sd">    ...             _SOURCE: {</span>
-</span><span id="line-161"><span class="sd">    ...                 _ARGS: lambda x: tuple(x.split('|'))</span>
-</span><span id="line-162"><span class="sd">    ...             },</span>
-</span><span id="line-163"><span class="sd">    ...             _ELSE: tuple</span>
-</span><span id="line-164"><span class="sd">    ...         },</span>
-</span><span id="line-165"><span class="sd">    ...         'int_1': int,</span>
-</span><span id="line-166"><span class="sd">    ...         'float_1': float</span>
-</span><span id="line-167"><span class="sd">    ...     }</span>
-</span><span id="line-168"><span class="sd">    ... }</span>
-</span><span id="line-169"><span class="sd">    &gt;&gt;&gt; input_trans = InputTrans(trans_spec=trans_spec)</span>
-</span><span id="line-170"><span class="sd">    &gt;&gt;&gt; request = MockRequest(</span>
-</span><span id="line-171"><span class="sd">    ...     json={</span>
-</span><span id="line-172"><span class="sd">    ...         'list_1': ['should', 'become', 'set'],</span>
-</span><span id="line-173"><span class="sd">    ...         'list_2': ['should', 'become', 'tuple']</span>
-</span><span id="line-174"><span class="sd">    ...     }</span>
-</span><span id="line-175"><span class="sd">    ... )</span>
-</span><span id="line-176"><span class="sd">    &gt;&gt;&gt; request.url = '?attr=special_attr&amp;int_1=34&amp;float_1=3.14159'</span>
-</span><span id="line-177"><span class="sd">    &gt;&gt;&gt; got = test_item(input_trans, request=request)</span>
-</span><span id="line-178"><span class="sd">    Testing with special_attr</span>
-</span><span id="line-179"><span class="sd">    &gt;&gt;&gt; expected = {'list_1': "['should', 'become', 'set']",</span>
-</span><span id="line-180"><span class="sd">    ...     'list_2': 'should|become|tuple',</span>
-</span><span id="line-181"><span class="sd">    ...     'int_1': 34, 'float_1': 3}</span>
-</span><span id="line-182"><span class="sd">    &gt;&gt;&gt; assert got == expected</span>
-</span><span id="line-183"><span class="sd">    &gt;&gt;&gt;</span>
-</span><span id="line-184"><span class="sd">    &gt;&gt;&gt; request.url = '?attr=any_attr&amp;int_1=34&amp;float_1=3.14159'</span>
-</span><span id="line-185"><span class="sd">    &gt;&gt;&gt; got = test_item(input_trans, request=request)</span>
-</span><span id="line-186"><span class="sd">    Testing with any_attr</span>
-</span><span id="line-187"><span class="sd">    &gt;&gt;&gt; expected = {'list_1': {'should', 'become', 'set'},</span>
-</span><span id="line-188"><span class="sd">    ...     'list_2': ('should', 'become', 'tuple'),</span>
-</span><span id="line-189"><span class="sd">    ...     'int_1': 34, 'float_1': 3.14159}</span>
-</span><span id="line-190"><span class="sd">    &gt;&gt;&gt; assert got == expected</span>
-</span><span id="line-191"><span class="sd">    &gt;&gt;&gt;</span>
-</span><span id="line-192"><span class="sd">    &gt;&gt;&gt; request = MockRequest(</span>
-</span><span id="line-193"><span class="sd">    ...     url='?attr=any_attr&amp;float_1=3.14159&amp;list_2=should|become|tuple',</span>
-</span><span id="line-194"><span class="sd">    ...     json={</span>
-</span><span id="line-195"><span class="sd">    ...         'list_1': ['should', 'become', 'set'],</span>
-</span><span id="line-196"><span class="sd">    ...         'other_arg': 'another arg'</span>
-</span><span id="line-197"><span class="sd">    ...     }</span>
-</span><span id="line-198"><span class="sd">    ... )</span>
-</span><span id="line-199"><span class="sd">    &gt;&gt;&gt;</span>
-</span><span id="line-200"><span class="sd">    &gt;&gt;&gt; got = test_item(input_trans, request=request)</span>
-</span><span id="line-201"><span class="sd">    Testing with any_attr</span>
-</span><span id="line-202"><span class="sd">    &gt;&gt;&gt; expected = {'list_1': {'set', 'should', 'become'},</span>
-</span><span id="line-203"><span class="sd">    ...         'other_arg': 'another arg',</span>
-</span><span id="line-204"><span class="sd">    ...         'float_1': 3.14159,</span>
-</span><span id="line-205"><span class="sd">    ...         'list_2': ('should', 'become', 'tuple')}</span>
-</span><span id="line-206"><span class="sd">    &gt;&gt;&gt; assert got == expected</span>
-</span><span id="line-207"><span class="sd">    &gt;&gt;&gt;</span>
-</span><span id="line-208"><span class="sd">    &gt;&gt;&gt; request = MockRequest(</span>
-</span><span id="line-209"><span class="sd">    ...     url='?attr=any_attr&amp;int_1=34&amp;float_1=2.71',</span>
-</span><span id="line-210"><span class="sd">    ...     json={</span>
-</span><span id="line-211"><span class="sd">    ...         'list_1': ['should', 'become', 'set'],</span>
-</span><span id="line-212"><span class="sd">    ...         'list_2': ['should', 'become', 'tuple'],</span>
+</span><span id="line-61"><span class="sd">    Everything is defined by a trans_spec parameter, which is either</span>
+</span><span id="line-62"><span class="sd">        * a callable (converter function that will be applied to an argument value), or</span>
+</span><span id="line-63"><span class="sd">        * a dict with one or more of the following fields:</span>
+</span><span id="line-64"><span class="sd">            '_source': {source: trans_spec, ...} dict,</span>
+</span><span id="line-65"><span class="sd">            '_attr': {attr: trans_spec} dict</span>
+</span><span id="line-66"><span class="sd">            '_argname': {argname: trans_spec, ...} dict,</span>
+</span><span id="line-67"><span class="sd">            '_else': trans_spec</span>
+</span><span id="line-68"><span class="sd">    See that this specification language is defined recursively since every trans_spec mentioned above could be itself</span>
+</span><span id="line-69"><span class="sd">    a callable or a trans_spec dict.</span>
+</span><span id="line-70">
+</span><span id="line-71"><span class="sd">    The way it works is that when we ask for the {arg: val, ...} data for a given (attr, request) pair, for each</span>
+</span><span id="line-72"><span class="sd">    (source, attr, argname, val) tuple extracted from request (where source denotes where the data was extracted (e.g.</span>
+</span><span id="line-73"><span class="sd">    from request.args or request.json)), we look for a match in a depth-first search in the trans_spec, in the order</span>
+</span><span id="line-74"><span class="sd">    specified above. That is:</span>
+</span><span id="line-75"><span class="sd">        * We first look to see if there's any particular instructions for the source in question, if we find nothing...</span>
+</span><span id="line-76"><span class="sd">        * we see if the attr is mentioned in the _attr keys, and if we find nothing...</span>
+</span><span id="line-77"><span class="sd">        * we see if the argument name is mentioned in the _argname keys, and if we find nothing...</span>
+</span><span id="line-78"><span class="sd">        * we see if the type of val is mentioned in the _valtype keys (using isinstance(val, valtype), and if not...</span>
+</span><span id="line-79"><span class="sd">        * if there's an else, we look in there, and if there was no else, or still didn't find anything</span>
+</span><span id="line-80"><span class="sd">        * we don't convert the argument's value at all.</span>
+</span><span id="line-81"><span class="sd">    By "find nothing", we mean "find a callable".</span>
+</span><span id="line-82">
+</span><span id="line-83"><span class="sd">    Note that you only need to specify those cases that need special treatment. For example, if your attr (function)</span>
+</span><span id="line-84"><span class="sd">    expects a string argument, and your request represents this argument as a string (which is always the case if</span>
+</span><span id="line-85"><span class="sd">    it's in the url), then there is no need to mention that argument at all.</span>
+</span><span id="line-86">
+</span><span id="line-87"><span class="sd">    Further, if you use the same argument name and type to represent the same "thing", no matter what the attribute</span>
+</span><span id="line-88"><span class="sd">    (which, by the way, is good practice), then you only need to specify an _argname: trans_func once (unless the</span>
+</span><span id="line-89"><span class="sd">    type of the argument will be different according to the source (e.g. url query (args) or json payload).</span>
+</span><span id="line-90">
+</span><span id="line-91"><span class="sd">    Other important note: The top level _valtype and _else were included for consistency and completeness,</span>
+</span><span id="line-92"><span class="sd">    but rare are the cases that they'd actually be included in the specification, and if used, should be used with care.</span>
+</span><span id="line-93"><span class="sd">    An _else at the top level will result in all arguments that were not resolved by _attr, _argname, or _valtype, to be</span>
+</span><span id="line-94"><span class="sd">    cast to the same single type.</span>
+</span><span id="line-95"><span class="sd">    Similarly, a _valtype at the top level will result in all arguments that were not resolved by _attr or _argname to</span>
+</span><span id="line-96"><span class="sd">    be cast a type that is only conditioned by the VALTYPE of the argument.</span>
+</span><span id="line-97">
+</span><span id="line-98"><span class="sd">    Additionally, the class provides two other parameters:</span>
+</span><span id="line-99"><span class="sd">        * dflt_spec: A {attr: {argname: val, ...}, ...} dict that allows us to overwrite the functions defaults, or</span>
+</span><span id="line-100"><span class="sd">            include defaults that are not even in the function.</span>
+</span><span id="line-101"><span class="sd">        * sources: A tuple of sources that InputTrans should extract from the request, and in which order. This is</span>
+</span><span id="line-102"><span class="sd">            might be used to force only specific sources to be used, or which sources should have the priority.</span>
+</span><span id="line-103"><span class="sd">             For priority, the last source mentioned has priority. That is, if sources=('_json', '_args'), which is the</span>
+</span><span id="line-104"><span class="sd">             default, this means that if an argument is mentioned both in request.json and request.args, it is the</span>
+</span><span id="line-105"><span class="sd">             one in request.args that will be taken.</span>
+</span><span id="line-106">
+</span><span id="line-107"><span class="sd">    &gt;&gt;&gt; from urllib.parse import parse_qsl, urlsplit</span>
+</span><span id="line-108"><span class="sd">    &gt;&gt;&gt; class MockRequest(object):  # a class to mockup a web service request</span>
+</span><span id="line-109"><span class="sd">    ...     def __init__(self, url=None, json=None):</span>
+</span><span id="line-110"><span class="sd">    ...         self.url = url</span>
+</span><span id="line-111"><span class="sd">    ...         self.json = json or {}</span>
+</span><span id="line-112"><span class="sd">    ...     @property</span>
+</span><span id="line-113"><span class="sd">    ...     def args(self):</span>
+</span><span id="line-114"><span class="sd">    ...         if self.url is not None:</span>
+</span><span id="line-115"><span class="sd">    ...             return dict(parse_qsl(urlsplit(self.url).query))</span>
+</span><span id="line-116"><span class="sd">    ...         else:</span>
+</span><span id="line-117"><span class="sd">    ...             return dict()</span>
+</span><span id="line-118"><span class="sd">    &gt;&gt;&gt; # Most of the time, all you'll need is to specify the argnames that need to be converted, plus what ever</span>
+</span><span id="line-119"><span class="sd">    &gt;&gt;&gt; # exceptions to this you might have (usually, if the conversion depends on the attribute name).</span>
+</span><span id="line-120"><span class="sd">    &gt;&gt;&gt; trans_spec = {</span>
+</span><span id="line-121"><span class="sd">    ...     _ARGNAME: {</span>
+</span><span id="line-122"><span class="sd">    ...         'g': float,  # all g should be converted to float (unless... see _ATTR specification)</span>
+</span><span id="line-123"><span class="sd">    ...         'pi': lambda x: int(float(x)),  # all pi arguments should be converted to int</span>
+</span><span id="line-124"><span class="sd">    ...     },</span>
+</span><span id="line-125"><span class="sd">    ...     _ATTR: {</span>
+</span><span id="line-126"><span class="sd">    ...         'special_attr': {</span>
+</span><span id="line-127"><span class="sd">    ...             _ARGNAME: {</span>
+</span><span id="line-128"><span class="sd">    ...                 'g': list,  # if g is an argument of the special_attr function, it should be converted to list</span>
+</span><span id="line-129"><span class="sd">    ...                 'e': set,  # e argument of special_attr function should be converted to a set</span>
+</span><span id="line-130"><span class="sd">    ...             }</span>
+</span><span id="line-131"><span class="sd">    ...         }</span>
+</span><span id="line-132"><span class="sd">    ...     },  # And that's all. All other arguments should be left alone.</span>
+</span><span id="line-133"><span class="sd">    ... }</span>
+</span><span id="line-134"><span class="sd">    &gt;&gt;&gt; input_trans = InputTrans(trans_spec)</span>
+</span><span id="line-135"><span class="sd">    &gt;&gt;&gt; url = '?attr=any_attr&amp;g=1.61&amp;e=2.17&amp;pi=3.14&amp;x=something_else'</span>
+</span><span id="line-136"><span class="sd">    &gt;&gt;&gt;</span>
+</span><span id="line-137"><span class="sd">    &gt;&gt;&gt; expected = ('any_attr', {'g': 1.61, 'e': '2.17', 'pi': 3, 'x': 'something_else'})</span>
+</span><span id="line-138"><span class="sd">    &gt;&gt;&gt; assert input_trans(request=MockRequest(url)) == expected</span>
+</span><span id="line-139"><span class="sd">    &gt;&gt;&gt; # ('any_attr', {'g': 1.61, 'e': '2.17', 'pi': 3, 'x': 'something_else'})</span>
+</span><span id="line-140"><span class="sd">    &gt;&gt;&gt;</span>
+</span><span id="line-141"><span class="sd">    &gt;&gt;&gt; request = MockRequest(url='?attr=special_attr&amp;g=1.61&amp;e=2.17&amp;pi=3.14')</span>
+</span><span id="line-142"><span class="sd">    &gt;&gt;&gt; expected = ('special_attr', {'g': ['1', '.', '6', '1'], 'e': {'1', '7', '.', '2'}, 'pi': 3})</span>
+</span><span id="line-143"><span class="sd">    &gt;&gt;&gt; assert input_trans(request) == expected</span>
+</span><span id="line-144"><span class="sd">    &gt;&gt;&gt; #('special_attr', {'g': ['1', '.', '6', '1'], 'e': {'7', '2', '1', '.'}, 'pi': 3})</span>
+</span><span id="line-145"><span class="sd">    &gt;&gt;&gt;</span>
+</span><span id="line-146"><span class="sd">    &gt;&gt;&gt; ####### And now, a more complicated example #############</span>
+</span><span id="line-147"><span class="sd">    &gt;&gt;&gt; # The following more complicated example demonstrates how one can</span>
+</span><span id="line-148"><span class="sd">    &gt;&gt;&gt; #   * condition the conversion on the source (whether it's from request.args (url query) or request.json)</span>
+</span><span id="line-149"><span class="sd">    &gt;&gt;&gt; #   * condition the conversion on the val type, nested within another condition, or not</span>
+</span><span id="line-150"><span class="sd">    &gt;&gt;&gt; from pprint import pprint</span>
+</span><span id="line-151"><span class="sd">    &gt;&gt;&gt;</span>
+</span><span id="line-152"><span class="sd">    &gt;&gt;&gt; def test_item(input_trans, request):</span>
+</span><span id="line-153"><span class="sd">    ...     attr, kwargs = input_trans(request)</span>
+</span><span id="line-154"><span class="sd">    ...     print("Testing with {}".format(attr))</span>
+</span><span id="line-155"><span class="sd">    ...     return kwargs</span>
+</span><span id="line-156"><span class="sd">    ...</span>
+</span><span id="line-157"><span class="sd">    &gt;&gt;&gt; trans_spec = {</span>
+</span><span id="line-158"><span class="sd">    ...     _ATTR: {</span>
+</span><span id="line-159"><span class="sd">    ...         'special_attr': {</span>
+</span><span id="line-160"><span class="sd">    ...             _ARGNAME: {</span>
+</span><span id="line-161"><span class="sd">    ...                 'list_1': str,</span>
+</span><span id="line-162"><span class="sd">    ...                 'list_2': lambda x: '|'.join(x),</span>
+</span><span id="line-163"><span class="sd">    ...                 'float_1': lambda x: int(float(x))</span>
+</span><span id="line-164"><span class="sd">    ...             }</span>
+</span><span id="line-165"><span class="sd">    ...         }</span>
+</span><span id="line-166"><span class="sd">    ...     },</span>
+</span><span id="line-167"><span class="sd">    ...     _ARGNAME: {</span>
+</span><span id="line-168"><span class="sd">    ...         'list_1': set,</span>
+</span><span id="line-169"><span class="sd">    ...         'list_2': {</span>
+</span><span id="line-170"><span class="sd">    ...             _SOURCE: {</span>
+</span><span id="line-171"><span class="sd">    ...                 _ARGS: lambda x: tuple(x.split('|'))</span>
+</span><span id="line-172"><span class="sd">    ...             },</span>
+</span><span id="line-173"><span class="sd">    ...             _ELSE: tuple</span>
+</span><span id="line-174"><span class="sd">    ...         },</span>
+</span><span id="line-175"><span class="sd">    ...         'int_1': int,</span>
+</span><span id="line-176"><span class="sd">    ...         'float_1': float</span>
+</span><span id="line-177"><span class="sd">    ...     }</span>
+</span><span id="line-178"><span class="sd">    ... }</span>
+</span><span id="line-179"><span class="sd">    &gt;&gt;&gt; input_trans = InputTrans(trans_spec=trans_spec)</span>
+</span><span id="line-180"><span class="sd">    &gt;&gt;&gt; request = MockRequest(</span>
+</span><span id="line-181"><span class="sd">    ...     json={</span>
+</span><span id="line-182"><span class="sd">    ...         'list_1': ['should', 'become', 'set'],</span>
+</span><span id="line-183"><span class="sd">    ...         'list_2': ['should', 'become', 'tuple']</span>
+</span><span id="line-184"><span class="sd">    ...     }</span>
+</span><span id="line-185"><span class="sd">    ... )</span>
+</span><span id="line-186"><span class="sd">    &gt;&gt;&gt; request.url = '?attr=special_attr&amp;int_1=34&amp;float_1=3.14159'</span>
+</span><span id="line-187"><span class="sd">    &gt;&gt;&gt; got = test_item(input_trans, request=request)</span>
+</span><span id="line-188"><span class="sd">    Testing with special_attr</span>
+</span><span id="line-189"><span class="sd">    &gt;&gt;&gt; expected = {'list_1': "['should', 'become', 'set']",</span>
+</span><span id="line-190"><span class="sd">    ...     'list_2': 'should|become|tuple',</span>
+</span><span id="line-191"><span class="sd">    ...     'int_1': 34, 'float_1': 3}</span>
+</span><span id="line-192"><span class="sd">    &gt;&gt;&gt; assert got == expected</span>
+</span><span id="line-193"><span class="sd">    &gt;&gt;&gt;</span>
+</span><span id="line-194"><span class="sd">    &gt;&gt;&gt; request.url = '?attr=any_attr&amp;int_1=34&amp;float_1=3.14159'</span>
+</span><span id="line-195"><span class="sd">    &gt;&gt;&gt; got = test_item(input_trans, request=request)</span>
+</span><span id="line-196"><span class="sd">    Testing with any_attr</span>
+</span><span id="line-197"><span class="sd">    &gt;&gt;&gt; expected = {'list_1': {'should', 'become', 'set'},</span>
+</span><span id="line-198"><span class="sd">    ...     'list_2': ('should', 'become', 'tuple'),</span>
+</span><span id="line-199"><span class="sd">    ...     'int_1': 34, 'float_1': 3.14159}</span>
+</span><span id="line-200"><span class="sd">    &gt;&gt;&gt; assert got == expected</span>
+</span><span id="line-201"><span class="sd">    &gt;&gt;&gt;</span>
+</span><span id="line-202"><span class="sd">    &gt;&gt;&gt; request = MockRequest(</span>
+</span><span id="line-203"><span class="sd">    ...     url='?attr=any_attr&amp;float_1=3.14159&amp;list_2=should|become|tuple',</span>
+</span><span id="line-204"><span class="sd">    ...     json={</span>
+</span><span id="line-205"><span class="sd">    ...         'list_1': ['should', 'become', 'set'],</span>
+</span><span id="line-206"><span class="sd">    ...         'other_arg': 'another arg'</span>
+</span><span id="line-207"><span class="sd">    ...     }</span>
+</span><span id="line-208"><span class="sd">    ... )</span>
+</span><span id="line-209"><span class="sd">    &gt;&gt;&gt;</span>
+</span><span id="line-210"><span class="sd">    &gt;&gt;&gt; got = test_item(input_trans, request=request)</span>
+</span><span id="line-211"><span class="sd">    Testing with any_attr</span>
+</span><span id="line-212"><span class="sd">    &gt;&gt;&gt; expected = {'list_1': {'set', 'should', 'become'},</span>
 </span><span id="line-213"><span class="sd">    ...         'other_arg': 'another arg',</span>
-</span><span id="line-214"><span class="sd">    ...         'float_1': 3.14159</span>
-</span><span id="line-215"><span class="sd">    ...     }</span>
-</span><span id="line-216"><span class="sd">    ... )</span>
-</span><span id="line-217"><span class="sd">    &gt;&gt;&gt; got = test_item(input_trans, request=request)</span>
-</span><span id="line-218"><span class="sd">    Testing with any_attr</span>
-</span><span id="line-219"><span class="sd">    &gt;&gt;&gt; expected = {'list_1': {'should', 'set', 'become'},</span>
-</span><span id="line-220"><span class="sd">    ...         'list_2': ('should', 'become', 'tuple'),</span>
-</span><span id="line-221"><span class="sd">    ...         'other_arg': 'another arg',</span>
-</span><span id="line-222"><span class="sd">    ...         'float_1': 2.71, 'int_1': 34}</span>
-</span><span id="line-223"><span class="sd">    &gt;&gt;&gt; assert got == expected</span>
-</span><span id="line-224"><span class="sd">    """</span>
-</span><span id="line-225">
-</span><span id="line-226">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trans_spec</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">dflt_spec</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sources</span><span class="o">=</span><span class="p">(</span><span class="n">_JSON</span><span class="p">,</span> <span class="n">_ARGS</span><span class="p">,</span> <span class="n">_ROUTE</span><span class="p">)):</span>
-</span><span id="line-227">        <span class="k">if</span> <span class="n">trans_spec</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-228">            <span class="n">trans_spec</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span id="line-229">        <span class="k">if</span> <span class="n">dflt_spec</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-</span><span id="line-230">            <span class="n">dflt_spec</span> <span class="o">=</span> <span class="p">{}</span>
-</span><span id="line-231">        <span class="bp">self</span><span class="o">.</span><span class="n">trans_spec</span> <span class="o">=</span> <span class="n">trans_spec</span>
-</span><span id="line-232">        <span class="bp">self</span><span class="o">.</span><span class="n">dflt_spec</span> <span class="o">=</span> <span class="n">dflt_spec</span>
-</span><span id="line-233">        <span class="bp">self</span><span class="o">.</span><span class="n">sources</span> <span class="o">=</span> <span class="n">sources</span>
-</span><span id="line-234">
-</span><span id="line-235">    <span class="nd">@classmethod</span>
-</span><span id="line-236">    <span class="k">def</span><span class="w"> </span><span class="nf">from_argname_trans_dict</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">argname_trans_dict</span><span class="p">):</span>
-</span><span id="line-237">        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">trans_spec</span><span class="o">=</span><span class="p">{</span><span class="n">_ARGNAME</span><span class="p">:</span> <span class="n">argname_trans_dict</span><span class="p">})</span>
-</span><span id="line-238">
-</span><span id="line-239">    <span class="k">def</span><span class="w"> </span><span class="nf">search_trans_func</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attr</span><span class="p">,</span> <span class="n">argname</span><span class="p">,</span> <span class="n">val</span><span class="p">,</span> <span class="n">trans_spec</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
-</span><span id="line-240">        <span class="n">trans_func</span> <span class="o">=</span> <span class="n">TRANS_NOT_FOUND</span>  <span class="c1"># fallback default (i.e. "found nothing")</span>
-</span><span id="line-241">        <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">trans_spec</span><span class="p">):</span>
-</span><span id="line-242">            <span class="k">return</span> <span class="n">trans_spec</span>
-</span><span id="line-243">        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">trans_spec</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-</span><span id="line-244">            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">trans_spec</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-</span><span id="line-245">                <span class="k">return</span> <span class="n">TRANS_NOT_FOUND</span>
-</span><span id="line-246">            <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">trans_spec</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-</span><span id="line-247">
-</span><span id="line-248">                <span class="k">def</span><span class="w"> </span><span class="nf">search_in_field</span><span class="p">(</span><span class="n">trans_spec</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">field_val</span><span class="p">):</span>
-</span><span id="line-249">                    <span class="n">trans_func</span> <span class="o">=</span> <span class="n">TRANS_NOT_FOUND</span>
-</span><span id="line-250">                    <span class="n">_trans_spec</span> <span class="o">=</span> <span class="n">trans_spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
-</span><span id="line-251">                        <span class="n">field_val</span><span class="p">,</span> <span class="n">TRANS_NOT_FOUND</span>
-</span><span id="line-252">                    <span class="p">)</span>
-</span><span id="line-253">                    <span class="k">if</span> <span class="n">_trans_spec</span><span class="p">:</span>
-</span><span id="line-254">                        <span class="n">trans_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_trans_func</span><span class="p">(</span>
-</span><span id="line-255">                            <span class="n">attr</span><span class="p">,</span> <span class="n">argname</span><span class="p">,</span> <span class="n">val</span><span class="p">,</span> <span class="n">trans_spec</span><span class="o">=</span><span class="n">_trans_spec</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span>
-</span><span id="line-256">                        <span class="p">)</span>
+</span><span id="line-214"><span class="sd">    ...         'float_1': 3.14159,</span>
+</span><span id="line-215"><span class="sd">    ...         'list_2': ('should', 'become', 'tuple')}</span>
+</span><span id="line-216"><span class="sd">    &gt;&gt;&gt; assert got == expected</span>
+</span><span id="line-217"><span class="sd">    &gt;&gt;&gt;</span>
+</span><span id="line-218"><span class="sd">    &gt;&gt;&gt; request = MockRequest(</span>
+</span><span id="line-219"><span class="sd">    ...     url='?attr=any_attr&amp;int_1=34&amp;float_1=2.71',</span>
+</span><span id="line-220"><span class="sd">    ...     json={</span>
+</span><span id="line-221"><span class="sd">    ...         'list_1': ['should', 'become', 'set'],</span>
+</span><span id="line-222"><span class="sd">    ...         'list_2': ['should', 'become', 'tuple'],</span>
+</span><span id="line-223"><span class="sd">    ...         'other_arg': 'another arg',</span>
+</span><span id="line-224"><span class="sd">    ...         'float_1': 3.14159</span>
+</span><span id="line-225"><span class="sd">    ...     }</span>
+</span><span id="line-226"><span class="sd">    ... )</span>
+</span><span id="line-227"><span class="sd">    &gt;&gt;&gt; got = test_item(input_trans, request=request)</span>
+</span><span id="line-228"><span class="sd">    Testing with any_attr</span>
+</span><span id="line-229"><span class="sd">    &gt;&gt;&gt; expected = {'list_1': {'should', 'set', 'become'},</span>
+</span><span id="line-230"><span class="sd">    ...         'list_2': ('should', 'become', 'tuple'),</span>
+</span><span id="line-231"><span class="sd">    ...         'other_arg': 'another arg',</span>
+</span><span id="line-232"><span class="sd">    ...         'float_1': 2.71, 'int_1': 34}</span>
+</span><span id="line-233"><span class="sd">    &gt;&gt;&gt; assert got == expected</span>
+</span><span id="line-234"><span class="sd">    """</span>
+</span><span id="line-235">
+</span><span id="line-236">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">trans_spec</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">dflt_spec</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">sources</span><span class="o">=</span><span class="p">(</span><span class="n">_JSON</span><span class="p">,</span> <span class="n">_ARGS</span><span class="p">,</span> <span class="n">_ROUTE</span><span class="p">)):</span>
+</span><span id="line-237">        <span class="k">if</span> <span class="n">trans_spec</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-238">            <span class="n">trans_spec</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="line-239">        <span class="k">if</span> <span class="n">dflt_spec</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+</span><span id="line-240">            <span class="n">dflt_spec</span> <span class="o">=</span> <span class="p">{}</span>
+</span><span id="line-241">        <span class="bp">self</span><span class="o">.</span><span class="n">trans_spec</span> <span class="o">=</span> <span class="n">trans_spec</span>
+</span><span id="line-242">        <span class="bp">self</span><span class="o">.</span><span class="n">dflt_spec</span> <span class="o">=</span> <span class="n">dflt_spec</span>
+</span><span id="line-243">        <span class="bp">self</span><span class="o">.</span><span class="n">sources</span> <span class="o">=</span> <span class="n">sources</span>
+</span><span id="line-244">
+</span><span id="line-245">    <span class="nd">@classmethod</span>
+</span><span id="line-246">    <span class="k">def</span><span class="w"> </span><span class="nf">from_argname_trans_dict</span><span class="p">(</span><span class="bp">cls</span><span class="p">,</span> <span class="n">argname_trans_dict</span><span class="p">):</span>
+</span><span id="line-247">        <span class="k">return</span> <span class="bp">cls</span><span class="p">(</span><span class="n">trans_spec</span><span class="o">=</span><span class="p">{</span><span class="n">_ARGNAME</span><span class="p">:</span> <span class="n">argname_trans_dict</span><span class="p">})</span>
+</span><span id="line-248">
+</span><span id="line-249">    <span class="k">def</span><span class="w"> </span><span class="nf">search_trans_func</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">attr</span><span class="p">,</span> <span class="n">argname</span><span class="p">,</span> <span class="n">val</span><span class="p">,</span> <span class="n">trans_spec</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+</span><span id="line-250">        <span class="n">trans_func</span> <span class="o">=</span> <span class="n">TRANS_NOT_FOUND</span>  <span class="c1"># fallback default (i.e. "found nothing")</span>
+</span><span id="line-251">        <span class="k">if</span> <span class="nb">callable</span><span class="p">(</span><span class="n">trans_spec</span><span class="p">):</span>
+</span><span id="line-252">            <span class="k">return</span> <span class="n">trans_spec</span>
+</span><span id="line-253">        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">trans_spec</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+</span><span id="line-254">            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">trans_spec</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+</span><span id="line-255">                <span class="k">return</span> <span class="n">TRANS_NOT_FOUND</span>
+</span><span id="line-256">            <span class="k">elif</span> <span class="nb">len</span><span class="p">(</span><span class="n">trans_spec</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
 </span><span id="line-257">
-</span><span id="line-258">                    <span class="k">return</span> <span class="n">trans_func</span>
-</span><span id="line-259">
-</span><span id="line-260">                <span class="c1">############### search _SOURCE, _ATTR, and _ARGNAME ###############</span>
-</span><span id="line-261">                <span class="c1"># TODO: Would like to include as search_in_field(trans_spec, _SOURCE, source) in the or below.</span>
-</span><span id="line-262">                <span class="k">if</span> <span class="p">(</span>
-</span><span id="line-263">                    <span class="n">source</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
-</span><span id="line-264">                <span class="p">):</span>  <span class="c1"># only do this if there's an actual source specified</span>
-</span><span id="line-265">                    <span class="n">_trans_spec</span> <span class="o">=</span> <span class="n">trans_spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_SOURCE</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="p">{})</span>
-</span><span id="line-266">                    <span class="k">if</span> <span class="n">_trans_spec</span><span class="p">:</span>
-</span><span id="line-267">                        <span class="n">trans_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_trans_func</span><span class="p">(</span>
-</span><span id="line-268">                            <span class="n">attr</span><span class="p">,</span> <span class="n">argname</span><span class="p">,</span> <span class="n">val</span><span class="p">,</span> <span class="n">trans_spec</span><span class="o">=</span><span class="n">_trans_spec</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span>
-</span><span id="line-269">                        <span class="p">)</span>
-</span><span id="line-270">
-</span><span id="line-271">                    <span class="k">if</span> <span class="n">trans_func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">TRANS_NOT_FOUND</span><span class="p">:</span>
-</span><span id="line-272">                        <span class="k">return</span> <span class="n">trans_func</span>
-</span><span id="line-273">
-</span><span id="line-274">                <span class="n">trans_func</span> <span class="o">=</span> <span class="n">search_in_field</span><span class="p">(</span>
-</span><span id="line-275">                    <span class="n">trans_spec</span><span class="p">,</span> <span class="n">_ATTR</span><span class="p">,</span> <span class="n">attr</span>
-</span><span id="line-276">                <span class="p">)</span> <span class="ow">or</span> <span class="n">search_in_field</span><span class="p">(</span><span class="n">trans_spec</span><span class="p">,</span> <span class="n">_ARGNAME</span><span class="p">,</span> <span class="n">argname</span><span class="p">)</span>
-</span><span id="line-277">
-</span><span id="line-278">                <span class="c1"># ############### search _SOURCE ###############</span>
-</span><span id="line-279">                <span class="c1"># if source is not None:  # only do this if there's an actual source specified</span>
-</span><span id="line-280">                <span class="c1">#     _trans_spec = trans_spec.get(_SOURCE, {}).get(source, {})</span>
-</span><span id="line-281">                <span class="c1">#     if _trans_spec:</span>
-</span><span id="line-282">                <span class="c1">#         trans_func = self.search_trans_func(attr, argname, val, trans_spec=_trans_spec, source=source)</span>
-</span><span id="line-283">                <span class="c1">#</span>
-</span><span id="line-284">                <span class="c1">#     if trans_func is not TRANS_NOT_FOUND:</span>
-</span><span id="line-285">                <span class="c1">#         return trans_func</span>
-</span><span id="line-286">                <span class="c1">#</span>
-</span><span id="line-287">                <span class="c1"># ############### search _ATTR ###############</span>
-</span><span id="line-288">                <span class="c1"># _trans_spec = trans_spec.get(_ATTR, {}).get(attr, {})</span>
-</span><span id="line-289">                <span class="c1"># if _trans_spec:</span>
-</span><span id="line-290">                <span class="c1">#     trans_func = self.search_trans_func(attr, argname, val,</span>
-</span><span id="line-291">                <span class="c1">#                                         trans_spec=_trans_spec,</span>
-</span><span id="line-292">                <span class="c1">#                                         source=source)</span>
+</span><span id="line-258">                <span class="k">def</span><span class="w"> </span><span class="nf">search_in_field</span><span class="p">(</span><span class="n">trans_spec</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">field_val</span><span class="p">):</span>
+</span><span id="line-259">                    <span class="n">trans_func</span> <span class="o">=</span> <span class="n">TRANS_NOT_FOUND</span>
+</span><span id="line-260">                    <span class="n">_trans_spec</span> <span class="o">=</span> <span class="n">trans_spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">field</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span>
+</span><span id="line-261">                        <span class="n">field_val</span><span class="p">,</span> <span class="n">TRANS_NOT_FOUND</span>
+</span><span id="line-262">                    <span class="p">)</span>
+</span><span id="line-263">                    <span class="k">if</span> <span class="n">_trans_spec</span><span class="p">:</span>
+</span><span id="line-264">                        <span class="n">trans_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_trans_func</span><span class="p">(</span>
+</span><span id="line-265">                            <span class="n">attr</span><span class="p">,</span> <span class="n">argname</span><span class="p">,</span> <span class="n">val</span><span class="p">,</span> <span class="n">trans_spec</span><span class="o">=</span><span class="n">_trans_spec</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span>
+</span><span id="line-266">                        <span class="p">)</span>
+</span><span id="line-267">
+</span><span id="line-268">                    <span class="k">return</span> <span class="n">trans_func</span>
+</span><span id="line-269">
+</span><span id="line-270">                <span class="c1">############### search _SOURCE, _ATTR, and _ARGNAME ###############</span>
+</span><span id="line-271">                <span class="c1"># TODO: Would like to include as search_in_field(trans_spec, _SOURCE, source) in the or below.</span>
+</span><span id="line-272">                <span class="k">if</span> <span class="p">(</span>
+</span><span id="line-273">                    <span class="n">source</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+</span><span id="line-274">                <span class="p">):</span>  <span class="c1"># only do this if there's an actual source specified</span>
+</span><span id="line-275">                    <span class="n">_trans_spec</span> <span class="o">=</span> <span class="n">trans_spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_SOURCE</span><span class="p">,</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="p">{})</span>
+</span><span id="line-276">                    <span class="k">if</span> <span class="n">_trans_spec</span><span class="p">:</span>
+</span><span id="line-277">                        <span class="n">trans_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_trans_func</span><span class="p">(</span>
+</span><span id="line-278">                            <span class="n">attr</span><span class="p">,</span> <span class="n">argname</span><span class="p">,</span> <span class="n">val</span><span class="p">,</span> <span class="n">trans_spec</span><span class="o">=</span><span class="n">_trans_spec</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span>
+</span><span id="line-279">                        <span class="p">)</span>
+</span><span id="line-280">
+</span><span id="line-281">                    <span class="k">if</span> <span class="n">trans_func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">TRANS_NOT_FOUND</span><span class="p">:</span>
+</span><span id="line-282">                        <span class="k">return</span> <span class="n">trans_func</span>
+</span><span id="line-283">
+</span><span id="line-284">                <span class="n">trans_func</span> <span class="o">=</span> <span class="n">search_in_field</span><span class="p">(</span>
+</span><span id="line-285">                    <span class="n">trans_spec</span><span class="p">,</span> <span class="n">_ATTR</span><span class="p">,</span> <span class="n">attr</span>
+</span><span id="line-286">                <span class="p">)</span> <span class="ow">or</span> <span class="n">search_in_field</span><span class="p">(</span><span class="n">trans_spec</span><span class="p">,</span> <span class="n">_ARGNAME</span><span class="p">,</span> <span class="n">argname</span><span class="p">)</span>
+</span><span id="line-287">
+</span><span id="line-288">                <span class="c1"># ############### search _SOURCE ###############</span>
+</span><span id="line-289">                <span class="c1"># if source is not None:  # only do this if there's an actual source specified</span>
+</span><span id="line-290">                <span class="c1">#     _trans_spec = trans_spec.get(_SOURCE, {}).get(source, {})</span>
+</span><span id="line-291">                <span class="c1">#     if _trans_spec:</span>
+</span><span id="line-292">                <span class="c1">#         trans_func = self.search_trans_func(attr, argname, val, trans_spec=_trans_spec, source=source)</span>
 </span><span id="line-293">                <span class="c1">#</span>
-</span><span id="line-294">                <span class="c1"># if trans_func is not TRANS_NOT_FOUND:</span>
-</span><span id="line-295">                <span class="c1">#     return trans_func</span>
+</span><span id="line-294">                <span class="c1">#     if trans_func is not TRANS_NOT_FOUND:</span>
+</span><span id="line-295">                <span class="c1">#         return trans_func</span>
 </span><span id="line-296">                <span class="c1">#</span>
-</span><span id="line-297">                <span class="c1"># ############### search _ARGNAME ###############</span>
-</span><span id="line-298">                <span class="c1"># _trans_spec = trans_spec.get(_ARGNAME, {}).get(argname, TRANS_NOT_FOUND)</span>
+</span><span id="line-297">                <span class="c1"># ############### search _ATTR ###############</span>
+</span><span id="line-298">                <span class="c1"># _trans_spec = trans_spec.get(_ATTR, {}).get(attr, {})</span>
 </span><span id="line-299">                <span class="c1"># if _trans_spec:</span>
 </span><span id="line-300">                <span class="c1">#     trans_func = self.search_trans_func(attr, argname, val,</span>
 </span><span id="line-301">                <span class="c1">#                                         trans_spec=_trans_spec,</span>
 </span><span id="line-302">                <span class="c1">#                                         source=source)</span>
-</span><span id="line-303">                <span class="c1"># if trans_func is not TRANS_NOT_FOUND:</span>
-</span><span id="line-304">                <span class="c1">#     return trans_func</span>
-</span><span id="line-305">
-</span><span id="line-306">                <span class="c1">############### _ELSE ###############</span>
-</span><span id="line-307">                <span class="c1"># Only a fallback: a match found above (source, attr or argname) wins.</span>
-</span><span id="line-308">                <span class="n">_trans_spec</span> <span class="o">=</span> <span class="n">trans_spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_ELSE</span><span class="p">,</span> <span class="n">TRANS_NOT_FOUND</span><span class="p">)</span>
-</span><span id="line-309">                <span class="k">if</span> <span class="n">trans_func</span> <span class="ow">is</span> <span class="n">TRANS_NOT_FOUND</span> <span class="ow">and</span> <span class="n">_trans_spec</span><span class="p">:</span>
-</span><span id="line-310">                    <span class="n">trans_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_trans_func</span><span class="p">(</span>
-</span><span id="line-311">                        <span class="n">attr</span><span class="p">,</span> <span class="n">argname</span><span class="p">,</span> <span class="n">val</span><span class="p">,</span> <span class="n">trans_spec</span><span class="o">=</span><span class="n">_trans_spec</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span>
-</span><span id="line-312">                    <span class="p">)</span>
-</span><span id="line-313">                <span class="k">if</span> <span class="n">trans_func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">TRANS_NOT_FOUND</span><span class="p">:</span>
-</span><span id="line-314">                    <span class="k">return</span> <span class="n">trans_func</span>
-</span><span id="line-315">                <span class="k">else</span><span class="p">:</span>
-</span><span id="line-316">                    <span class="k">return</span> <span class="n">TRANS_NOT_FOUND</span>
-</span><span id="line-317">                    <span class="c1"># if _ELSE in trans_spec:</span>
-</span><span id="line-318">                    <span class="c1">#     return self.search_trans_func(attr, argname, val, trans_spec[_ELSE], source=source)</span>
-</span><span id="line-319">                    <span class="c1"># else:</span>
-</span><span id="line-320">                    <span class="c1">#     return TRANS_NOT_FOUND</span>
-</span><span id="line-321">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-322">            <span class="k">return</span> <span class="n">TRANS_NOT_FOUND</span>
-</span><span id="line-323">
-</span><span id="line-324">    <span class="k">def</span><span class="w"> </span><span class="nf">_get_attr_from_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="o">**</span><span class="n">route_args</span><span class="p">):</span>
-</span><span id="line-325">        <span class="n">attr</span> <span class="o">=</span> <span class="n">route_args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ATTR</span><span class="p">)</span>
-</span><span id="line-326">        <span class="k">if</span> <span class="ow">not</span> <span class="n">attr</span><span class="p">:</span>
-</span><span id="line-327">            <span class="n">attr</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ATTR</span><span class="p">)</span>
-</span><span id="line-328">        <span class="k">return</span> <span class="n">attr</span>
-</span><span id="line-329">
-</span><span id="line-330">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="o">**</span><span class="n">route_args</span><span class="p">):</span>
-</span><span id="line-331"><span class="w">        </span><span class="sd">"""</span>
-</span><span id="line-332"><span class="sd">        Extract data to call it with (converting the request data for the given attribute</span>
-</span><span id="line-333"><span class="sd">        (including defaults if any are specified)</span>
-</span><span id="line-334"><span class="sd">        :param request: A flask Request object</span>
-</span><span id="line-335"><span class="sd">        :return: input_dict, where input_dict is an {arg: val, ...} dict</span>
-</span><span id="line-336"><span class="sd">        """</span>
-</span><span id="line-337">        <span class="c1"># get the attr from the request</span>
-</span><span id="line-338">        <span class="n">attr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_attr_from_request</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+</span><span id="line-303">                <span class="c1">#</span>
+</span><span id="line-304">                <span class="c1"># if trans_func is not TRANS_NOT_FOUND:</span>
+</span><span id="line-305">                <span class="c1">#     return trans_func</span>
+</span><span id="line-306">                <span class="c1">#</span>
+</span><span id="line-307">                <span class="c1"># ############### search _ARGNAME ###############</span>
+</span><span id="line-308">                <span class="c1"># _trans_spec = trans_spec.get(_ARGNAME, {}).get(argname, TRANS_NOT_FOUND)</span>
+</span><span id="line-309">                <span class="c1"># if _trans_spec:</span>
+</span><span id="line-310">                <span class="c1">#     trans_func = self.search_trans_func(attr, argname, val,</span>
+</span><span id="line-311">                <span class="c1">#                                         trans_spec=_trans_spec,</span>
+</span><span id="line-312">                <span class="c1">#                                         source=source)</span>
+</span><span id="line-313">                <span class="c1"># if trans_func is not TRANS_NOT_FOUND:</span>
+</span><span id="line-314">                <span class="c1">#     return trans_func</span>
+</span><span id="line-315">
+</span><span id="line-316">                <span class="c1">############### _ELSE ###############</span>
+</span><span id="line-317">                <span class="c1"># Only a fallback: a match found above (source, attr or argname) wins.</span>
+</span><span id="line-318">                <span class="n">_trans_spec</span> <span class="o">=</span> <span class="n">trans_spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">_ELSE</span><span class="p">,</span> <span class="n">TRANS_NOT_FOUND</span><span class="p">)</span>
+</span><span id="line-319">                <span class="k">if</span> <span class="n">trans_func</span> <span class="ow">is</span> <span class="n">TRANS_NOT_FOUND</span> <span class="ow">and</span> <span class="n">_trans_spec</span><span class="p">:</span>
+</span><span id="line-320">                    <span class="n">trans_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_trans_func</span><span class="p">(</span>
+</span><span id="line-321">                        <span class="n">attr</span><span class="p">,</span> <span class="n">argname</span><span class="p">,</span> <span class="n">val</span><span class="p">,</span> <span class="n">trans_spec</span><span class="o">=</span><span class="n">_trans_spec</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span>
+</span><span id="line-322">                    <span class="p">)</span>
+</span><span id="line-323">                <span class="k">if</span> <span class="n">trans_func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">TRANS_NOT_FOUND</span><span class="p">:</span>
+</span><span id="line-324">                    <span class="k">return</span> <span class="n">trans_func</span>
+</span><span id="line-325">                <span class="k">else</span><span class="p">:</span>
+</span><span id="line-326">                    <span class="k">return</span> <span class="n">TRANS_NOT_FOUND</span>
+</span><span id="line-327">                    <span class="c1"># if _ELSE in trans_spec:</span>
+</span><span id="line-328">                    <span class="c1">#     return self.search_trans_func(attr, argname, val, trans_spec[_ELSE], source=source)</span>
+</span><span id="line-329">                    <span class="c1"># else:</span>
+</span><span id="line-330">                    <span class="c1">#     return TRANS_NOT_FOUND</span>
+</span><span id="line-331">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-332">            <span class="k">return</span> <span class="n">TRANS_NOT_FOUND</span>
+</span><span id="line-333">
+</span><span id="line-334">    <span class="k">def</span><span class="w"> </span><span class="nf">_get_attr_from_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="o">**</span><span class="n">route_args</span><span class="p">):</span>
+</span><span id="line-335">        <span class="n">attr</span> <span class="o">=</span> <span class="n">route_args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ATTR</span><span class="p">)</span>
+</span><span id="line-336">        <span class="k">if</span> <span class="ow">not</span> <span class="n">attr</span><span class="p">:</span>
+</span><span id="line-337">            <span class="n">attr</span> <span class="o">=</span> <span class="n">request</span><span class="o">.</span><span class="n">args</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">ATTR</span><span class="p">)</span>
+</span><span id="line-338">        <span class="k">return</span> <span class="n">attr</span>
 </span><span id="line-339">
-</span><span id="line-340">        <span class="c1"># start with specific defaults for that attr, if it exist, or an empty dict if not</span>
-</span><span id="line-341">        <span class="n">input_dict</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">dflt_spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="p">{})</span>
-</span><span id="line-342">
-</span><span id="line-343">        <span class="k">for</span> <span class="n">source</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">sources</span><span class="p">:</span>  <span class="c1"># loop through sources</span>
-</span><span id="line-344">            <span class="k">if</span> <span class="n">source</span> <span class="o">==</span> <span class="n">_ROUTE</span><span class="p">:</span>
-</span><span id="line-345">                <span class="n">request_data</span> <span class="o">=</span> <span class="n">route_args</span>
-</span><span id="line-346">            <span class="k">else</span><span class="p">:</span>
-</span><span id="line-347">                <span class="n">request_data</span> <span class="o">=</span> <span class="n">get_request_data_from_source</span><span class="p">(</span>
-</span><span id="line-348">                    <span class="n">request</span><span class="p">,</span> <span class="n">source</span>
-</span><span id="line-349">                <span class="p">)</span>  <span class="c1"># get the data (dict) of this source</span>
-</span><span id="line-350">            <span class="k">for</span> <span class="p">(</span>
-</span><span id="line-351">                <span class="n">argname</span><span class="p">,</span>
-</span><span id="line-352">                <span class="n">val</span><span class="p">,</span>
-</span><span id="line-353">            <span class="p">)</span> <span class="ow">in</span> <span class="n">request_data</span><span class="p">:</span>  <span class="c1"># loop through the (arg, val) pairs of this data...</span>
-</span><span id="line-354">                <span class="k">if</span> <span class="n">argname</span> <span class="o">==</span> <span class="n">ATTR</span><span class="p">:</span>
-</span><span id="line-355">                    <span class="k">continue</span>
-</span><span id="line-356">                <span class="c1"># ... and see if there's a trans_func to convert the val</span>
-</span><span id="line-357">                <span class="n">trans_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_trans_func</span><span class="p">(</span>
-</span><span id="line-358">                    <span class="n">attr</span><span class="p">,</span> <span class="n">argname</span><span class="p">,</span> <span class="n">val</span><span class="p">,</span> <span class="n">trans_spec</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">trans_spec</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span>
-</span><span id="line-359">                <span class="p">)</span>
-</span><span id="line-360">                <span class="k">if</span> <span class="n">trans_func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">TRANS_NOT_FOUND</span><span class="p">:</span>  <span class="c1"># if there is...</span>
-</span><span id="line-361">                    <span class="n">input_dict</span><span class="p">[</span><span class="n">argname</span><span class="p">]</span> <span class="o">=</span> <span class="n">trans_func</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>  <span class="c1"># ... convert the val</span>
-</span><span id="line-362">                <span class="k">else</span><span class="p">:</span>  <span class="c1"># if there's not...</span>
-</span><span id="line-363">                    <span class="n">input_dict</span><span class="p">[</span><span class="n">argname</span><span class="p">]</span> <span class="o">=</span> <span class="n">val</span>  <span class="c1"># ... just take the val as is</span>
-</span><span id="line-364">
-</span><span id="line-365">        <span class="n">input_dict</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">ATTR</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># in case ATTR was in input_dict, remove it.</span>
-</span><span id="line-366">
-</span><span id="line-367">        <span class="k">return</span> <span class="n">attr</span><span class="p">,</span> <span class="n">input_dict</span></div>
+</span><span id="line-340">    <span class="k">def</span><span class="w"> </span><span class="fm">__call__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">,</span> <span class="o">**</span><span class="n">route_args</span><span class="p">):</span>
+</span><span id="line-341"><span class="w">        </span><span class="sd">"""</span>
+</span><span id="line-342"><span class="sd">        Extract data to call it with (converting the request data for the given attribute</span>
+</span><span id="line-343"><span class="sd">        (including defaults if any are specified)</span>
+</span><span id="line-344"><span class="sd">        :param request: A flask Request object</span>
+</span><span id="line-345"><span class="sd">        :return: input_dict, where input_dict is an {arg: val, ...} dict</span>
+</span><span id="line-346"><span class="sd">        """</span>
+</span><span id="line-347">        <span class="c1"># get the attr from the request</span>
+</span><span id="line-348">        <span class="n">attr</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_attr_from_request</span><span class="p">(</span><span class="n">request</span><span class="p">)</span>
+</span><span id="line-349">
+</span><span id="line-350">        <span class="c1"># start with specific defaults for that attr, if it exist, or an empty dict if not</span>
+</span><span id="line-351">        <span class="n">input_dict</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">dflt_spec</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">attr</span><span class="p">,</span> <span class="p">{}))</span>
+</span><span id="line-352">
+</span><span id="line-353">        <span class="k">for</span> <span class="n">source</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">sources</span><span class="p">:</span>  <span class="c1"># loop through sources</span>
+</span><span id="line-354">            <span class="k">if</span> <span class="n">source</span> <span class="o">==</span> <span class="n">_ROUTE</span><span class="p">:</span>
+</span><span id="line-355">                <span class="n">request_data</span> <span class="o">=</span> <span class="n">route_args</span>
+</span><span id="line-356">            <span class="k">else</span><span class="p">:</span>
+</span><span id="line-357">                <span class="n">request_data</span> <span class="o">=</span> <span class="n">get_request_data_from_source</span><span class="p">(</span>
+</span><span id="line-358">                    <span class="n">request</span><span class="p">,</span> <span class="n">source</span>
+</span><span id="line-359">                <span class="p">)</span>  <span class="c1"># get the data (dict) of this source</span>
+</span><span id="line-360">            <span class="k">for</span> <span class="p">(</span>
+</span><span id="line-361">                <span class="n">argname</span><span class="p">,</span>
+</span><span id="line-362">                <span class="n">val</span><span class="p">,</span>
+</span><span id="line-363">            <span class="p">)</span> <span class="ow">in</span> <span class="n">request_data</span><span class="p">:</span>  <span class="c1"># loop through the (arg, val) pairs of this data...</span>
+</span><span id="line-364">                <span class="k">if</span> <span class="n">argname</span> <span class="o">==</span> <span class="n">ATTR</span><span class="p">:</span>
+</span><span id="line-365">                    <span class="k">continue</span>
+</span><span id="line-366">                <span class="c1"># ... and see if there's a trans_func to convert the val</span>
+</span><span id="line-367">                <span class="n">trans_func</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">search_trans_func</span><span class="p">(</span>
+</span><span id="line-368">                    <span class="n">attr</span><span class="p">,</span> <span class="n">argname</span><span class="p">,</span> <span class="n">val</span><span class="p">,</span> <span class="n">trans_spec</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">trans_spec</span><span class="p">,</span> <span class="n">source</span><span class="o">=</span><span class="n">source</span>
+</span><span id="line-369">                <span class="p">)</span>
+</span><span id="line-370">                <span class="k">if</span> <span class="n">trans_func</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">TRANS_NOT_FOUND</span><span class="p">:</span>  <span class="c1"># if there is...</span>
+</span><span id="line-371">                    <span class="n">input_dict</span><span class="p">[</span><span class="n">argname</span><span class="p">]</span> <span class="o">=</span> <span class="n">trans_func</span><span class="p">(</span><span class="n">val</span><span class="p">)</span>  <span class="c1"># ... convert the val</span>
+</span><span id="line-372">                <span class="k">else</span><span class="p">:</span>  <span class="c1"># if there's not...</span>
+</span><span id="line-373">                    <span class="n">input_dict</span><span class="p">[</span><span class="n">argname</span><span class="p">]</span> <span class="o">=</span> <span class="n">val</span>  <span class="c1"># ... just take the val as is</span>
+</span><span id="line-374">
+</span><span id="line-375">        <span class="n">input_dict</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">ATTR</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>  <span class="c1"># in case ATTR was in input_dict, remove it.</span>
+</span><span id="line-376">
+</span><span id="line-377">        <span class="k">return</span> <span class="n">attr</span><span class="p">,</span> <span class="n">input_dict</span></div>
 
-</span><span id="line-368">
-</span><span id="line-369">
-</span><span id="line-370"><span class="n">re_type</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">"."</span><span class="p">))</span>
-</span><span id="line-371">
-</span><span id="line-372">
+</span><span id="line-378">
+</span><span id="line-379">
+</span><span id="line-380"><span class="n">re_type</span> <span class="o">=</span> <span class="nb">type</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="s2">"."</span><span class="p">))</span>
+</span><span id="line-381">
+</span><span id="line-382">
 <div class="viewcode-block" id="InputTransWithAttrInURL">
 <a class="viewcode-back" href="../../../_autosummary/py2api.py2rest.input_trans.html#py2api.py2rest.input_trans.InputTransWithAttrInURL">[docs]</a>
-</span><span id="line-373"><span class="k">class</span><span class="w"> </span><span class="nc">InputTransWithAttrInURL</span><span class="p">(</span><span class="n">InputTrans</span><span class="p">):</span>
-</span><span id="line-374"><span class="w">    </span><span class="sd">"""</span>
-</span><span id="line-375"><span class="sd">    Version of (py2rest) InputTrans that gets its attr from the url itself.</span>
-</span><span id="line-376"><span class="sd">    """</span>
-</span><span id="line-377">
-</span><span id="line-378">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
-</span><span id="line-379">        <span class="bp">self</span><span class="p">,</span>
-</span><span id="line-380">        <span class="n">trans_spec</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-</span><span id="line-381">        <span class="n">dflt_spec</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
-</span><span id="line-382">        <span class="n">sources</span><span class="o">=</span><span class="p">(</span><span class="n">_JSON</span><span class="p">,</span> <span class="n">_ARGS</span><span class="p">,</span> <span class="n">_ROUTE</span><span class="p">),</span>
-</span><span id="line-383">        <span class="n">attr_from_url</span><span class="o">=</span><span class="sa">r</span><span class="s2">"(\w+)$"</span><span class="p">,</span>
-</span><span id="line-384">    <span class="p">):</span>
-</span><span id="line-385">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">trans_spec</span><span class="o">=</span><span class="n">trans_spec</span><span class="p">,</span> <span class="n">dflt_spec</span><span class="o">=</span><span class="n">dflt_spec</span><span class="p">,</span> <span class="n">sources</span><span class="o">=</span><span class="n">sources</span><span class="p">)</span>
-</span><span id="line-386">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">callable</span><span class="p">(</span><span class="n">attr_from_url</span><span class="p">):</span>
-</span><span id="line-387">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">attr_from_url</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-</span><span id="line-388">                <span class="n">_attr_from_url</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">attr_from_url</span><span class="p">)</span>
-</span><span id="line-389">            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">attr_from_url</span><span class="p">,</span> <span class="n">re_type</span><span class="p">):</span>
-</span><span id="line-390">                <span class="n">_attr_from_url</span> <span class="o">=</span> <span class="n">attr_from_url</span>
-</span><span id="line-391">            <span class="k">else</span><span class="p">:</span>
-</span><span id="line-392">                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
-</span><span id="line-393">                    <span class="s2">"attr_from_url must be a callable or a (token matching) regular expression."</span>
-</span><span id="line-394">                <span class="p">)</span>
-</span><span id="line-395">
-</span><span id="line-396">            <span class="k">def</span><span class="w"> </span><span class="nf">__attr_from_url</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
-</span><span id="line-397">                <span class="n">m</span> <span class="o">=</span> <span class="n">_attr_from_url</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
-</span><span id="line-398">                <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
-</span><span id="line-399">                    <span class="k">return</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-</span><span id="line-400">                <span class="k">else</span><span class="p">:</span>
-</span><span id="line-401">                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Couldn't parse out an attr from this url: </span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-</span><span id="line-402">
-</span><span id="line-403">            <span class="bp">self</span><span class="o">.</span><span class="n">attr_from_url</span> <span class="o">=</span> <span class="n">__attr_from_url</span>
-</span><span id="line-404">        <span class="k">else</span><span class="p">:</span>
-</span><span id="line-405">            <span class="bp">self</span><span class="o">.</span><span class="n">attr_from_url</span> <span class="o">=</span> <span class="n">attr_from_url</span>
-</span><span id="line-406">
-</span><span id="line-407">    <span class="k">def</span><span class="w"> </span><span class="nf">_get_attr_from_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
-</span><span id="line-408">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">attr_from_url</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="p">)</span></div>
+</span><span id="line-383"><span class="k">class</span><span class="w"> </span><span class="nc">InputTransWithAttrInURL</span><span class="p">(</span><span class="n">InputTrans</span><span class="p">):</span>
+</span><span id="line-384"><span class="w">    </span><span class="sd">"""</span>
+</span><span id="line-385"><span class="sd">    Version of (py2rest) InputTrans that gets its attr from the url itself.</span>
+</span><span id="line-386"><span class="sd">    """</span>
+</span><span id="line-387">
+</span><span id="line-388">    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
+</span><span id="line-389">        <span class="bp">self</span><span class="p">,</span>
+</span><span id="line-390">        <span class="n">trans_spec</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="line-391">        <span class="n">dflt_spec</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span>
+</span><span id="line-392">        <span class="n">sources</span><span class="o">=</span><span class="p">(</span><span class="n">_JSON</span><span class="p">,</span> <span class="n">_ARGS</span><span class="p">,</span> <span class="n">_ROUTE</span><span class="p">),</span>
+</span><span id="line-393">        <span class="n">attr_from_url</span><span class="o">=</span><span class="sa">r</span><span class="s2">"(\w+)$"</span><span class="p">,</span>
+</span><span id="line-394">    <span class="p">):</span>
+</span><span id="line-395">        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">trans_spec</span><span class="o">=</span><span class="n">trans_spec</span><span class="p">,</span> <span class="n">dflt_spec</span><span class="o">=</span><span class="n">dflt_spec</span><span class="p">,</span> <span class="n">sources</span><span class="o">=</span><span class="n">sources</span><span class="p">)</span>
+</span><span id="line-396">        <span class="k">if</span> <span class="ow">not</span> <span class="nb">callable</span><span class="p">(</span><span class="n">attr_from_url</span><span class="p">):</span>
+</span><span id="line-397">            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">attr_from_url</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+</span><span id="line-398">                <span class="n">_attr_from_url</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="n">attr_from_url</span><span class="p">)</span>
+</span><span id="line-399">            <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">attr_from_url</span><span class="p">,</span> <span class="n">re_type</span><span class="p">):</span>
+</span><span id="line-400">                <span class="n">_attr_from_url</span> <span class="o">=</span> <span class="n">attr_from_url</span>
+</span><span id="line-401">            <span class="k">else</span><span class="p">:</span>
+</span><span id="line-402">                <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+</span><span id="line-403">                    <span class="s2">"attr_from_url must be a callable or a (token matching) regular expression."</span>
+</span><span id="line-404">                <span class="p">)</span>
+</span><span id="line-405">
+</span><span id="line-406">            <span class="k">def</span><span class="w"> </span><span class="nf">__attr_from_url</span><span class="p">(</span><span class="n">url</span><span class="p">):</span>
+</span><span id="line-407">                <span class="n">m</span> <span class="o">=</span> <span class="n">_attr_from_url</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
+</span><span id="line-408">                <span class="k">if</span> <span class="n">m</span><span class="p">:</span>
+</span><span id="line-409">                    <span class="k">return</span> <span class="n">m</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
+</span><span id="line-410">                <span class="k">else</span><span class="p">:</span>
+</span><span id="line-411">                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Couldn't parse out an attr from this url: </span><span class="si">{</span><span class="n">url</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</span><span id="line-412">
+</span><span id="line-413">            <span class="bp">self</span><span class="o">.</span><span class="n">attr_from_url</span> <span class="o">=</span> <span class="n">__attr_from_url</span>
+</span><span id="line-414">        <span class="k">else</span><span class="p">:</span>
+</span><span id="line-415">            <span class="bp">self</span><span class="o">.</span><span class="n">attr_from_url</span> <span class="o">=</span> <span class="n">attr_from_url</span>
+</span><span id="line-416">
+</span><span id="line-417">    <span class="k">def</span><span class="w"> </span><span class="nf">_get_attr_from_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">request</span><span class="p">):</span>
+</span><span id="line-418">        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">attr_from_url</span><span class="p">(</span><span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="p">)</span></div>
 
 </span></code></pre></div>
     </div></div>
@@ -594,12 +605,12 @@
 </footer>
     </div>
     
-    <script src="../../../_static/documentation_options.js?v=282f96c0"></script>
+    <script src="../../../_static/documentation_options.js?v=1fd71caa"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
     <script src="../../../_static/copybutton.js?v=fd10adb8"></script>
-    <script defer="defer" src="../../../_static/theme.js?v=5db23cf8"></script>
+    <script defer="defer" src="../../../_static/theme.js?v=49cc6205"></script>
     <script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11.12.1/dist/mermaid.esm.min.mjs";
 
 

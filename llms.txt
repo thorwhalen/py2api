@@ -2,11 +2,10 @@
 
 > Declarative API entry point
 
-
 ## Pages
 
 - [py2api](index.html.md): Expose python objects to external clients with minimal effort.
-- [API reference](api.html.md): | &#96;py2api&#96;   | py2api: declarative construction of web-service APIs from Python objects.   |
+- [API reference](api.html.md): | py2api | py2api: declarative construction of web-service APIs from Python objects. |
 - [py2api](_autosummary/py2api.html.md): py2api: declarative construction of web-service APIs from Python objects.
 - [py2api.constants](_autosummary/py2api.constants.html.md): Shared constant names and sentinel values used across py2api.
 - [py2api.defaults](_autosummary/py2api.defaults.html.md): Default values used across py2api.
@@ -19,8 +18,9 @@
 - [py2api.py2rest.input_trans](_autosummary/py2api.py2rest.input_trans.html.md): Input transformation for the REST layer: parse request arguments into the
 - [py2api.py2rest.obj_wrap](_autosummary/py2api.py2rest.obj_wrap.html.md): Web-facing object wrapper (adds LRU caching) for the REST layer.
 - [py2api.py2rest.rest2py](_autosummary/py2api.py2rest.rest2py.html.md): Client helpers to call a py2api REST service from Python.
+- [py2api.scrap_obj_wrap](_autosummary/py2api.scrap_obj_wrap.html.md): Base module to wrap a “controller” class for a web service REST API.
 - [py2api.util](_autosummary/py2api.util.html.md): Utilities for py2api: attribute-permission filters, docstring enhancement,
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-10-20 11:33 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-23 21:08 UTC from commit e6530c8 on branch master, for py2ap...
 
 ## Optional
 
