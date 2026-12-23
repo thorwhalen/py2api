@@ -22,9 +22,19 @@ def _preprocess_trans_dict(trans_dict):
     return trans_dict
 
 
+def _has_json_body(request):
+    """Whether to read ``request.json``, which Flask refuses (415) when there is none.
+
+    An object that does not say (it has no ``is_json``, no ``get_data``) is read.
+    """
+    if not getattr(request, "is_json", True):
+        return False
+    return not hasattr(request, "get_data") or bool(request.get_data())
+
+
 def get_request_data_from_source(request, source):
     if source == _JSON:
-        if hasattr(request, "json") and request.json:
+        if _has_json_body(request) and hasattr(request, "json") and request.json:
             return list(request.json.items())
         else:
             return {}
